@@ -14,9 +14,11 @@ export type LedgerLine = {
   id: string;
   label: string;
   inCount?: number;
+  inCash?: number;
+  inSupply?: number;
   outCount?: number;
-  sold?: number;
-  revenue?: number;
+  outCash?: number;
+  outSupply?: number;
   note?: string;
 };
 
@@ -27,6 +29,25 @@ export type Penalty = {
   reason: string;
   appliedBy: string;
   createdAt: string;
+};
+
+export type WeeklyOrder = {
+  order: string[];
+  startedAt: string;
+  signedBy: string;
+};
+
+export type LockdownState = {
+  active: boolean;
+  reason: string;
+  createdAt: string;
+  triggeredByShiftId?: string;
+  triggeredByEmployeeId?: string;
+  previousShiftId?: string;
+  expectedCashIn?: number;
+  actualCashIn?: number;
+  expectedSupplyIn?: number;
+  actualSupplyIn?: number;
 };
 
 export type ShiftLedger = {
@@ -73,6 +94,8 @@ export type BackendState = {
   shifts: ShiftLedger[];
   stockRequests: StockRequest[];
   trades: TradeRecord[];
+  weeklyOrder?: WeeklyOrder | null;
+  lockdown?: LockdownState | null;
 };
 
 export type Setter<T> = Dispatch<SetStateAction<T>>;

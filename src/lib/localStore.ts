@@ -7,6 +7,8 @@ const emptyState: BackendState = {
   shifts: [],
   stockRequests: [],
   trades: [],
+  weeklyOrder: null,
+  lockdown: null,
 };
 
 export async function loadState(): Promise<BackendState> {

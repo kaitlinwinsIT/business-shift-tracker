@@ -1,0 +1,7 @@
+Starting project at C:\Users\kaitw\TimeTrackingApplication
+Starting Metro Bundler
+Waiting on http://localhost:19070
+Logs for your project will appear below.
+Web .\index.ts ░░░░░░░░░░░░░░░░  0.0% (0/1)
+Web Bundled 1192ms index.ts (309 modules)
+ LOG  [web] Logs will appear in the browser console

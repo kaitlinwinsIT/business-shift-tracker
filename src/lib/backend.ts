@@ -1,7 +1,7 @@
 import 'react-native-url-polyfill/auto';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { v4 as uuidv4 } from 'uuid';
-import { BackendState, ShiftLedger, StockRequest, TradeRecord, Penalty } from '../types';
+import { BackendState, ShiftLedger, StockRequest, TradeRecord, Penalty, WeeklyOrder, LockdownState } from '../types';
 import { getEmptyState, loadState, saveState } from './localStore';
 
 // Simple abstraction so the UI can work offline; it will use Supabase when env is set.
@@ -15,6 +15,8 @@ export type Backend = {
   upsertTrade(trade: TradeRecord): Promise<void>;
   updateTrade(id: string, status: TradeRecord['status'], managerId?: string): Promise<void>;
   addPenalty(penalty: Penalty): Promise<void>;
+  startWeeklyCycle(order: string[], signedBy: string, startedAt?: string): Promise<void>;
+  setLockdown(lockdown: LockdownState | null): Promise<void>;
   sendManagerCode(code: string, phone?: string): Promise<boolean>;
 };
 
@@ -105,6 +107,22 @@ function createLocalBackend(initialState: BackendState, supabase?: SupabaseClien
     await persist();
   };
 
+  const startWeeklyCycle = async (order: string[], signedBy: string, startedAt?: string) => {
+    const week: WeeklyOrder = {
+      order,
+      signedBy,
+      startedAt: startedAt ?? new Date().toISOString(),
+    };
+    state.weeklyOrder = week;
+    state.lockdown = null;
+    await persist();
+  };
+
+  const setLockdown = async (lockdown: LockdownState | null) => {
+    state.lockdown = lockdown;
+    await persist();
+  };
+
   const sendManagerCode = async (code: string, phone?: string) => {
     const phoneNumber = phone || process.env.MANAGER_PHONE;
     const webhook = process.env.EXPO_PUBLIC_NOTIFY_URL;
@@ -137,6 +155,8 @@ function createLocalBackend(initialState: BackendState, supabase?: SupabaseClien
     upsertTrade,
     updateTrade,
     addPenalty,
+    startWeeklyCycle,
+    setLockdown,
     sendManagerCode,
   };
 }
